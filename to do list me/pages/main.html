@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متتبع الإنتاجية الروحية</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #0d1117 100%);
+            min-height: 100vh;
+            color: white;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #00a8cc, #5a4fcf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+        }
+
+        .add-task-section {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(0, 168, 204, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .add-task-section h2 {
+            color: #00a8cc;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #00a8cc;
+            font-size: 1rem;
+        }
+
+        .input-group input,
+        .input-group textarea,
+        .input-group select {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(0, 168, 204, 0.3);
+            border-radius: 10px;
+            padding: 12px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus,
+        .input-group textarea:focus,
+        .input-group select:focus {
+            border-color: #00a8cc;
+            box-shadow: 0 0 10px rgba(0, 168, 204, 0.3);
+        }
+
+        .input-group textarea {
+            min-height: 100px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .input-group select option {
+            background: #0d1117;
+            color: white;
+        }
+
+        .btn {
+            background: #00a8cc;
+            border: none;
+            border-radius: 10px;
+            padding: 15px 30px;
+            color: #0a0a0f;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background: #0095b8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 168, 204, 0.4);
+        }
+
+        .tasks-list {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(0, 168, 204, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .tasks-list h2 {
+            color: #00a8cc;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .task-item {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 168, 204, 0.2);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .task-item:hover {
+            border-color: #00a8cc;
+            box-shadow: 0 3px 10px rgba(0, 168, 204, 0.2);
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .task-date {
+            color: #00a8cc;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .task-type {
+            background: rgba(0, 168, 204, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .task-content {
+            margin-bottom: 10px;
+        }
+
+        .task-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .task-description {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-small {
+            padding: 8px 20px;
+            font-size: 0.9rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-delete {
+            background: rgba(200, 40, 40, 0.3);
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: rgba(200, 40, 40, 0.5);
+        }
+
+        .btn-complete {
+            background: rgba(0, 168, 204, 0.3);
+            color: white;
+        }
+
+        .btn-complete:hover {
+            background: rgba(0, 168, 204, 0.5);
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+            border-color: rgba(0, 200, 100, 0.5);
+        }
+
+        .task-item.completed .task-title {
+            text-decoration: line-through;
+        }
+
+        .completed-badge {
+            background: rgba(0, 200, 100, 0.3);
+            color: #00ff88;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .stats-bar {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 168, 204, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #00a8cc;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .title {
+                font-size: 1.8rem;
+            }
+
+            .task-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .stats-bar {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">📖 متتبع الإنتاجية الروحية</h1>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-label">المهام المكتملة</div>
+                <div class="stat-value" id="completedCount">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">إجمالي المهام</div>
+                <div class="stat-value" id="totalCount">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">نسبة الإنجاز</div>
+                <div class="stat-value" id="completionRate">0%</div>
+            </div>
+        </div>
+
+        <div class="add-task-section">
+            <h2>✏️ إضافة مهمة جديدة</h2>
+            <div class="input-group">
+                <label>نوع المهمة</label>
+                <select id="taskType">
+                    <option value="chapters">📖 الإصحاحات</option>
+                    <option value="prayer">🙏 الصلاة</option>
+                    <option value="agpeya">📿 الأجبية</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>التاريخ</label>
+                <input type="date" id="taskDate">
+            </div>
+            <div class="input-group">
+                <label>العنوان (مثال: قرأت إصحاح 5 من يوحنا)</label>
+                <input type="text" id="taskTitle" placeholder="اكتب عنوان المهمة...">
+            </div>
+            <div class="input-group">
+                <label>التفاصيل (اختياري)</label>
+                <textarea id="taskDescription" placeholder="اكتب تفاصيل المهمة... مثلاً: قرأت الإصحاح من 1-5، صليت الصلاة الربانية 3 مرات..."></textarea>
+            </div>
+            <button class="btn" onclick="addTask()">➕ إضافة المهمة</button>
+        </div>
+
+        <div class="tasks-list">
+            <h2>📋 قائمة المهام</h2>
+            <div id="tasksList"></div>
+        </div>
+    </div>
+
+    <script>
+        let tasks = [];
+
+        function loadTasks() {
+            try {
+                const saved = localStorage.getItem('spiritualTasksList');
+                if (saved) {
+                    tasks = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.error('Error loading tasks:', e);
+                tasks = [];
+            }
+            renderTasks();
+            updateStats();
+        }
+
+        function saveTasks() {
+            try {
+                localStorage.setItem('spiritualTasksList', JSON.stringify(tasks));
+            } catch (e) {
+                console.error('Error saving tasks:', e);
+            }
+        }
+
+        function addTask() {
+            const type = document.getElementById('taskType').value;
+            const date = document.getElementById('taskDate').value;
+            const title = document.getElementById('taskTitle').value.trim();
+            const description = document.getElementById('taskDescription').value.trim();
+
+            if (!date || !title) {
+                alert('من فضلك املأ التاريخ والعنوان على الأقل!');
+                return;
+            }
+
+            const task = {
+                id: Date.now(),
+                type: type,
+                date: date,
+                title: title,
+                description: description,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+
+            tasks.unshift(task);
+            saveTasks();
+            renderTasks();
+            updateStats();
+
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskDescription').value = '';
+            alert('✅ تمت إضافة المهمة بنجاح!');
+        }
+
+        function deleteTask(id) {
+            if (confirm('هل أنت متأكد من حذف هذه المهمة؟')) {
+                tasks = tasks.filter(t => t.id !== id);
+                saveTasks();
+                renderTasks();
+                updateStats();
+            }
+        }
+
+        function toggleComplete(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveTasks();
+                renderTasks();
+                updateStats();
+            }
+        }
+
+        function getTaskTypeLabel(type) {
+            const types = {
+                'chapters': '📖 الإصحاحات',
+                'prayer': '🙏 الصلاة',
+                'agpeya': '📿 الأجبية'
+            };
+            return types[type] || type;
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return date.toLocaleDateString('ar-EG', options);
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('tasksList');
+            
+            if (tasks.length === 0) {
+                container.innerHTML = '<div class="empty-state">📝 لا توجد مهام بعد. ابدأ بإضافة مهمة جديدة!</div>';
+                return;
+            }
+
+            container.innerHTML = tasks.map(task => `
+                <div class="task-item ${task.completed ? 'completed' : ''}">
+                    <div class="task-header">
+                        <div class="task-date">${formatDate(task.date)}</div>
+                        <div style="display: flex; gap: 10px;">
+                            <div class="task-type">${getTaskTypeLabel(task.type)}</div>
+                            ${task.completed ? '<div class="completed-badge">✅ مكتمل</div>' : ''}
+                        </div>
+                    </div>
+                    <div class="task-content">
+                        <div class="task-title">${task.title}</div>
+                        ${task.description ? `<div class="task-description">${task.description}</div>` : ''}
+                    </div>
+                    <div class="task-actions">
+                        <button class="btn-small btn-complete" onclick="toggleComplete(${task.id})">
+                            ${task.completed ? '↩️ إلغاء الإكمال' : '✅ تم الإنجاز'}
+                        </button>
+                        <button class="btn-small btn-delete" onclick="deleteTask(${task.id})">🗑️ حذف</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateStats() {
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('completionRate').textContent = percentage + '%';
+        }
+
+        document.getElementById('taskDate').valueAsDate = new Date();
+        loadTasks();
+    </script>
+</body>
+</html>

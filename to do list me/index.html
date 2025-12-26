@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الإنتاجية - 101 يوم</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 نظام الإنتاجية - 101 يوم</h1>
+            <div class="progress-info">
+                <div class="progress-item">
+                    <strong>اليوم:</strong> <span id="currentDay">1</span> من 101
+                </div>
+                <div class="progress-item">
+                    <strong>بداية:</strong> <span id="startDate"></span>
+                </div>
+                <div class="progress-item">
+                    <strong>متبقي:</strong> <span id="daysRemaining">101</span> يوم
+                </div>
+                <div class="progress-item">
+                    <strong>تقدم:</strong> <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-item">
+                    <strong>التاريخ:</strong> <span id="currentDate"></span>
+                </div>
+                <div class="progress-item">
+                    <strong>الإنجاز الكلي:</strong> <span id="totalCompleted">0</span> مهمة
+                </div>
+            </div>
+                <!-- شريط التقدم البصري للـ101 يوم -->
+                <div class="progress-bar-wrapper" aria-hidden="false">
+                    <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="101" aria-valuenow="0">
+                        <div id="progressFillHeader" class="progress-fill"></div>
+                    </div>
+                </div>
+            <div class="backup-controls" style="margin-top:12px; display:flex; gap:10px; justify-content:center;">
+                <button class="btn" onclick="exportData()" title="تصدير نسخة احتياطية">⬇️ تصدير</button>
+                <label class="btn" style="cursor:pointer;">
+                    ⬆️ استيراد
+                    <input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)">
+                </label>
+            </div>
+        </header>
+
+        <nav>
+            <button class="active" onclick="showPage('today')">📋 مهام اليوم</button>
+            <button onclick="showPage('important')">⭐ المهام الأساسية</button>
+            <button onclick="showPage('projects')">📁 المشاريع</button>
+            <button onclick="showPage('routine')">🛎️ روتين يومي</button>
+            <button onclick="showPage('course')">🎓 الكورس اللي شغال فيه هناك</button>
+            <button onclick="showPage('productivity')">📊 الإنتاجية</button>
+            <button onclick="showPage('unfinished')">⏰ المهام المؤجلة</button>
+        </nav>
+
+        <!-- صفحة مهام اليوم -->
+        <div id="today" class="page active">
+            <h2 class="section-title">📋 مهام اليوم</h2>
+            
+            <div class="task-input-container">
+                <h3 style="margin-bottom: 15px; color: #00d9ff;">إضافة مهمة جديدة</h3>
+                <div class="task-input-group">
+                    <input type="text" id="taskInput" placeholder="اكتب المهمة هنا...">
+                    <select id="taskType">
+                        <option value="today">اليوم</option>
+                        <option value="important">أساسية</option>
+                    </select>
+                    <button class="btn" onclick="addTask()">➕ إضافة</button>
+                </div>
+            </div>
+
+            <div class="tasks-list" id="todayTasksList"></div>
+        </div>
+
+        <!-- صفحة المهام الأساسية -->
+        <div id="important" class="page">
+            <h2 class="section-title">⭐ المهام الأساسية (101 يوم)</h2>
+            <p style="margin-bottom: 20px; color: #888;">المهام التي يجب إنجازها خلال الـ 101 يوم</p>
+            
+            <div class="tasks-list" id="importantTasksList"></div>
+        </div>
+
+        <!-- صفحة الإنتاجية -->
+        <div id="productivity" class="page">
+            <h2 class="section-title">📊 سجل الإنتاجية</h2>
+            
+            <div class="productivity-stats">
+                <div class="stat-card">
+                    <h3>🎯 اليوم</h3>
+                    <div class="stat-number" id="todayCount">0</div>
+                    <p>مهمة مكتملة</p>
+                </div>
+                <div class="stat-card">
+                    <h3>📅 هذا الأسبوع</h3>
+                    <div class="stat-number" id="weekCount">0</div>
+                    <p>مهمة مكتملة</p>
+                </div>
+                <div class="stat-card">
+                    <h3>📆 هذا الشهر</h3>
+                    <div class="stat-number" id="monthCount">0</div>
+                    <p>مهمة مكتملة</p>
+                </div>
+            </div>
+
+            <div class="completed-tasks" id="completedTasksList"></div>
+        </div>
+
+        <!-- صفحة المشاريع -->
+        <div id="projects" class="page">
+            <h2 class="section-title">📁 المشاريع</h2>
+
+            <div class="task-input-container">
+                <h3 style="margin-bottom: 15px; color: #00d9ff;">إضافة مشروع جديد</h3>
+                <div class="task-input-group">
+                    <input type="text" id="projectTitle" placeholder="عنوان المشروع">
+                    <input type="text" id="projectDesc" placeholder="وصف قصير (اختياري)">
+                    <button class="btn" onclick="addProject()">➕ إضافة مشروع</button>
+                </div>
+            </div>
+
+            <div class="projects-list" id="projectsList"></div>
+        </div>
+
+        <!-- صفحة الكورس -->
+        <div id="course" class="page">
+            <h2 class="section-title">🎓 الكورس اللي شغال فيه هناك</h2>
+
+            <div class="task-input-container">
+                <h3 style="margin-bottom: 15px; color: #00d9ff;">إضافة دورة/كورس</h3>
+                <div class="task-input-group course-input-group">
+                    <input type="text" id="courseTitle" placeholder="اسم الكورس">
+                    <input type="text" id="courseDesc" placeholder="وصف قصير (اختياري)">
+                    <input type="date" id="courseStartDate" title="تاريخ البداية">
+                    <input type="date" id="courseEndDate" title="تاريخ الانتهاء (اختياري)">
+                    <button class="btn" onclick="addCourse()">➕ إضافة الكورس</button>
+                </div>
+            </div>
+
+            <div class="course-timer">
+                <h3 style="margin-bottom:10px; color:#00d9ff;">⏱️ مؤقت الكورس</h3>
+                <div class="timer-controls">
+                    <select id="timerCourseSelect">
+                        <option value="">اختر كورس...</option>
+                    </select>
+                    <div id="timerDisplay">00:00:00</div>
+                    <div class="timer-buttons">
+                        <button class="btn" id="timerStartBtn" onclick="startTimer()">▶️ بدء</button>
+                        <button class="btn" id="timerStopBtn" onclick="stopTimer()" disabled>⏸️ إيقاف</button>
+                        <button class="btn" onclick="resetTimer()">⟲ إعادة</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="projects-list" id="coursesList"></div>
+        </div>
+
+        <!-- صفحة الروتين اليومي -->
+        <div id="routine" class="page">
+            <h2 class="section-title">🛎️ روتين يومي</h2>
+
+            <div class="task-input-container">
+                <h3 style="margin-bottom: 15px; color: #00d9ff;">إضافة عنصر روتين</h3>
+                <div class="task-input-group">
+                    <input type="text" id="routineTitle" placeholder="عنوان الروتين (مثلاً: صلاة، تمرين)">
+                    <input type="text" id="routineDesc" placeholder="وصف قصير (اختياري)">
+                    <button class="btn" onclick="addRoutine()">➕ إضافة</button>
+                </div>
+            </div>
+
+            <div class="projects-list" id="routinesList"></div>
+        </div>
+
+        <!-- صفحة المهام المؤجلة -->
+        <div id="unfinished" class="page">
+            <h2 class="section-title">⏰ المهام المؤجلة</h2>
+            <p style="margin-bottom: 20px; color: #888;">المهام التي لم تكتمل من الأيام السابقة</p>
+            
+            <div class="tasks-list" id="unfinishedTasksList"></div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+
+     <div class="tasksList">
+        <a href="pages/main.html">to do list</a>
+    </div>
+</body>
+</html>
